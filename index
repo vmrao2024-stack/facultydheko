@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FacultyDekho | Online Education Marketplace for CA, CS, CMA, CFA & More</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              navy: '#0F172A',
+              blue: '#1D4ED8',
+              royal: '#2563EB',
+              light: '#EFF6FF',
+              amber: '#F59E0B',
+              emerald: '#10B981'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Utility Bar -->
+  <div class="bg-brand-navy text-slate-200 text-xs py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span><i class="fa-solid fa-tag text-amber-400 mr-1"></i> Use code <strong class="text-white">DEMO10</strong> for 10% OFF your order!</span>
+        <span class="hidden sm:inline text-slate-500">|</span>
+        <span class="hidden sm:inline"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> 100% Authorized Faculty & Academy Listings</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openAdminModal()" class="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1 transition">
+          <i class="fa-solid fa-gauge-high"></i> Admin Dashboard Preview
+        </button>
+        <a href="#footer" class="hidden md:inline hover:text-white transition">Support</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Main Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-navy to-brand-royal text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          FD
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-lg tracking-tight text-brand-navy">Faculty<span class="text-brand-royal">Dekho</span></div>
+          <div class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Exam Prep Marketplace</div>
+        </div>
+      </a>
+
+      <!-- Search Bar (Desktop) -->
+      <div class="hidden lg:flex flex-1 max-w-xl relative">
+        <input
+          id="nav-search"
+          type="text"
+          placeholder="Search CA, CS, CMA, CFA courses, faculties, books..."
+          class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:bg-white focus:border-brand-royal focus:ring-2 focus:ring-blue-100 outline-none transition"
+          oninput="handleSearch(this.value)"
+        />
+        <button onclick="scrollToCatalog()" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-brand-royal text-white hover:bg-brand-blue flex items-center justify-center transition">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          id="student-auth-btn"
+          onclick="openStudentModal()"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 transition"
+        >
+          <i class="fa-regular fa-user text-brand-royal"></i>
+          <span class="hidden sm:inline" id="auth-btn-label">Login / Orders</span>
+        </button>
+
+        <button
+          onclick="toggleCartDrawer(true)"
+          class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-navy hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm"
+        >
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cart-count-badge" class="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-bold flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="lg:hidden px-4 pb-2.5">
+      <div class="relative">
+        <input
+          type="text"
+          placeholder="Search courses, faculties, books, test series..."
+          class="w-full pl-4 pr-10 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:bg-white focus:border-brand-royal outline-none"
+          oninput="handleSearch(this.value)"
+        />
+        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+      </div>
+    </div>
+
+    <!-- Category Links Bar -->
+    <nav class="bg-slate-50 border-t border-slate-200/80 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-1 sm:gap-2 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap">
+        <button onclick="quickFilterCategory('All')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">All Courses</button>
+        <button onclick="quickFilterCategory('CA')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">CA</button>
+        <button onclick="quickFilterCategory('CS')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">CS</button>
+        <button onclick="quickFilterCategory('CMA')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">CMA</button>
+        <button onclick="quickFilterCategory('Global Courses')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">Global (CFA/ACCA/CPA)</button>
+        <button onclick="quickFilterCategory('Books')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">Books</button>
+        <button onclick="quickFilterCategory('Test Series')" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition">Test Series</button>
+        <button onclick="quickFilterType('Combo')" class="px-3 py-1.5 rounded-lg bg-amber-100/80 text-amber-800 hover:bg-amber-200 font-semibold transition">
+          <i class="fa-solid fa-layer-group mr-1"></i> Combos
+        </button>
+        <a href="#faculties-section" class="px-3 py-1.5 rounded-lg hover:bg-white hover:text-brand-royal text-slate-700 transition ml-auto">Faculties</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Banner Carousel -->
+    <section class="max-w-7xl mx-auto px-4 pt-5 pb-4">
+      <div class="relative rounded-2xl overflow-hidden shadow-lg bg-brand-navy text-white min-h-[260px] md:min-h-[320px] flex items-center">
+        <div id="hero-slides" class="w-full"></div>
+
+        <!-- Carousel Controls -->
+        <button onclick="prevBanner()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center text-white transition" aria-label="Previous banner">
+          <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
+        <button onclick="nextBanner()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center text-white transition" aria-label="Next banner">
+          <i class="fa-solid fa-chevron-right text-sm"></i>
+        </button>
+
+        <!-- Dots -->
+        <div id="hero-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2"></div>
+      </div>
+
+      <!-- Trust Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 text-brand-royal flex items-center justify-center shrink-0"><i class="fa-solid fa-chalkboard-user text-lg"></i></div>
+          <div><div class="font-bold text-sm text-slate-800">Top Faculties</div><div class="text-xs text-slate-500">Curated India & Global educators</div></div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-indian-rupee-sign text-lg"></i></div>
+          <div><div class="font-bold text-sm text-slate-800">Best Value Combos</div><div class="text-xs text-slate-500">Save up to 35% on bundles</div></div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-book-open text-lg"></i></div>
+          <div><div class="font-bold text-sm text-slate-800">Books & Test Series</div><div class="text-xs text-slate-500">Physical, eBooks & evaluation</div></div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-lock text-lg"></i></div>
+          <div><div class="font-bold text-sm text-slate-800">Secure Checkout</div><div class="text-xs text-slate-500">Razorpay demo integration</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <section class="max-w-7xl mx-auto px-4 py-8">
+      <div class="flex items-end justify-between mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-brand-navy">Explore Categories</h2>
+          <p class="text-sm text-slate-500">Choose your exam stream or study resource</p>
+        </div>
+        <button onclick="resetFilters(); scrollToCatalog();" class="text-sm font-semibold text-brand-royal hover:underline">View all <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></button>
+      </div>
+      <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
+    </section>
+
+    <!-- Main Filterable & Sortable Catalog -->
+    <section id="catalog-section" class="max-w-7xl mx-auto px-4 py-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-brand-navy">Course & Resource Catalog</h2>
+          <p id="catalog-count" class="text-sm text-slate-500">Showing products</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Mobile filter toggle -->
+          <button onclick="toggleMobileFilters()" class="lg:hidden px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-sliders text-brand-royal"></i> Filters
+          </button>
+          <select id="sort-select" onchange="renderCatalog()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 focus:border-brand-royal outline-none shadow-sm">
+            <option value="popular">Sort: Popular</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <button onclick="resetFilters()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-brand-royal hover:bg-blue-50 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Sidebar Filters -->
+        <aside id="filters-sidebar" class="hidden lg:block w-full lg:w-64 shrink-0">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4 lg:sticky lg:top-36">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-filter text-brand-royal"></i> Filter Catalog</h3>
+              <button onclick="toggleMobileFilters()" class="lg:hidden text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Category</label>
+              <select id="filter-category" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-slate-50 focus:bg-white outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Examination</label>
+              <select id="filter-exam" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-slate-50 focus:bg-white outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Subject</label>
+              <select id="filter-subject" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-slate-50 focus:bg-white outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Faculty / Academy</label>
+              <select id="filter-faculty" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-slate-50 focus:bg-white outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Product Type</label>
+              <select id="filter-type" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-slate-50 focus:bg-white outline-none">
+                <option value="All">All Types</option>
+                <option value="Regular">Regular</option>
+                <option value="Fast Track">Fast Track</option>
+                <option value="Exam Oriented">Exam Oriented</option>
+                <option value="Marathon">Marathon</option>
+                <option value="Custom">Custom</option>
+                <option value="Combo">Combo Courses</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Language</label>
+                <select id="filter-language" onchange="renderCatalog()" class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white outline-none">
+                  <option value="All">All</option>
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Hinglish">Hinglish</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Attempt</label>
+                <select id="filter-attempt" onchange="renderCatalog()" class="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white outline-none">
+                  <option value="All">All</option>
+                  <option value="May 2027">May 2027</option>
+                  <option value="Nov 2027">Nov 2027</option>
+                  <option value="Dec 2027">Dec 2027</option>
+                  <option value="2027-28">2027-28</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                <span class="uppercase">Max Price</span>
+                <span id="price-range-label" class="text-brand-royal">₹25,000</span>
+              </div>
+              <input id="filter-price" type="range" min="500" max="25000" step="500" value="25000" oninput="document.getElementById('price-range-label').textContent='₹'+Number(this.value).toLocaleString('en-IN'); renderCatalog();" class="w-full accent-brand-royal cursor-pointer" />
+            </div>
+          </div>
+        </aside>
+
+        <!-- Product Grid -->
+        <div class="flex-1">
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+          <div id="empty-catalog" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-lg">No matching courses found</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-4">Try clearing a few filters or searching for another subject.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-brand-royal text-white text-sm font-semibold hover:bg-brand-blue transition">Reset All Filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Faculty & Academy Profiles Section -->
+    <section id="faculties-section" class="bg-white border-y border-slate-200 py-12 mt-8">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-royal">Verified Educators</span>
+            <h2 class="text-2xl font-extrabold text-brand-navy mt-1">Featured Faculties & Academies</h2>
+            <p class="text-sm text-slate-500">Click any profile to inspect qualifications, subjects, and linked courses.</p>
+          </div>
+        </div>
+        <div id="faculties-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer" class="bg-brand-navy text-slate-300 pt-12 pb-8">
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-9 h-9 rounded-xl bg-brand-royal text-white flex items-center justify-center font-extrabold">FD</div>
+          <span class="font-extrabold text-xl text-white">FacultyDekho</span>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed">India's modern education marketplace for CA, CS, CMA, CFA, ACCA, CPA, US CMA & FRM students.</p>
+        <p class="text-xs text-slate-500 mt-3">Interactive Frontend Prototype • Phase 1 Demo</p>
+      </div>
+      <div>
+        <h4 class="font-bold text-white mb-3 text-sm uppercase tracking-wider">Quick Categories</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button onclick="quickFilterCategory('CA')" class="hover:text-white transition">CA Courses</button></li>
+          <li><button onclick="quickFilterCategory('CS')" class="hover:text-white transition">CS Courses</button></li>
+          <li><button onclick="quickFilterCategory('CMA')" class="hover:text-white transition">CMA Courses</button></li>
+          <li><button onclick="quickFilterCategory('Global Courses')" class="hover:text-white transition">CFA / ACCA / CPA / FRM</button></li>
+          <li><button onclick="quickFilterCategory('Books')" class="hover:text-white transition">Books & Study Materials</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-white mb-3 text-sm uppercase tracking-wider">Company & Policies</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button onclick="openInfoModal('About Us')" class="hover:text-white transition">About Us</button></li>
+          <li><button onclick="openInfoModal('Contact Us')" class="hover:text-white transition">Contact Us</button></li>
+          <li><button onclick="openInfoModal('Privacy Policy')" class="hover:text-white transition">Privacy Policy</button></li>
+          <li><button onclick="openInfoModal('Terms & Conditions')" class="hover:text-white transition">Terms & Conditions</button></li>
+          <li><button onclick="openInfoModal('Refund & Cancellation Policy')" class="hover:text-white transition">Refund & Cancellation Policy</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-white mb-3 text-sm uppercase tracking-wider">Student Support</h4>
+        <p class="text-sm text-slate-400 mb-2"><i class="fa-solid fa-envelope text-brand-royal mr-2"></i> support@facultydekho.com</p>
+        <p class="text-sm text-slate-400 mb-4"><i class="fa-brands fa-whatsapp text-emerald-400 mr-2"></i> +91 98765 43210</p>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300">
+          <i class="fa-solid fa-shield-check text-emerald-400"></i> Razorpay Secured (Demo)
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>© 2026 FacultyDekho. All rights reserved.</span>
+      <span>Designed for CA, CS, CMA & Global Finance Aspirants</span>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a
+    href="https://wa.me/919876543210?text=Hi%20FacultyDekho%2C%20I%20have%20a%20query%20about%20a%20course."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl flex items-center justify-center text-2xl transition transform hover:scale-105"
+    title="Chat with FacultyDekho on WhatsApp"
+  >
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <!-- Shopping Cart Drawer -->
+  <div id="cart-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-cart-shopping text-brand-royal"></i>
+        <h3 class="font-bold text-slate-900">Your Cart</h3>
+        <span id="drawer-item-count" class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-brand-royal font-semibold">0 items</span>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+    <div class="border-t border-slate-200 p-4 bg-slate-50 space-y-3">
+      <!-- Coupon Code -->
+      <div class="flex gap-2">
+        <input id="coupon-input" type="text" placeholder="Coupon code (try DEMO10)" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white uppercase focus:border-brand-royal outline-none" />
+        <button onclick="applyCoupon()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">Apply</button>
+      </div>
+      <div id="coupon-status" class="text-xs hidden"></div>
+
+      <!-- Summary -->
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+        <div class="flex justify-between text-emerald-600 font-medium" id="cart-discount-row"><span>Discount</span><span id="cart-discount">-₹0</span></div>
+        <div class="flex justify-between text-slate-900 font-extrabold text-base pt-2 border-t border-slate-200"><span>Total Payable</span><span id="cart-total">₹0</span></div>
+      </div>
+
+      <button onclick="openCheckoutModal()" id="checkout-btn" class="w-full py-3 rounded-xl bg-brand-royal hover:bg-brand-blue text-white font-bold text-sm shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed">
+        Proceed to Demo Checkout <i class="fa-solid fa-arrow-right ml-1"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Generic Modal Backdrop -->
+  <div id="modal-container" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-fade"></div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // ---------- MOCK DATA ----------
+    let banners = [
+      {
+        id: 1,
+        badge: 'MEGA EXAM PREP SALE',
+        title: 'Flat 30% Off on CA, CS & CMA Combos',
+        subtitle: 'Learn from India’s most trusted faculties with flexible validity & viewing options.',
+        cta: 'Explore Combos',
+        bg: 'from-slate-900 via-blue-900 to-indigo-800',
+        action: () => quickFilterType('Combo')
+      },
+      {
+        id: 2,
+        badge: 'GLOBAL FINANCE COURSES',
+        title: 'Master CFA, ACCA, CPA & FRM in 2027',
+        subtitle: 'Structured video classes, question banks & mentor support for global certifications.',
+        cta: 'Browse Global Courses',
+        bg: 'from-indigo-950 via-blue-900 to-cyan-800',
+        action: () => quickFilterCategory('Global Courses')
+      },
+      {
+        id: 3,
+        badge: 'NEW ARRIVALS',
+        title: 'Updated Color Books & Evaluated Test Series',
+        subtitle: 'Order physical or eBook editions and get chapter-wise test evaluation via WhatsApp/Email.',
+        cta: 'Shop Books & Tests',
+        bg: 'from-slate-900 via-emerald-900 to-teal-800',
+        action: () => quickFilterCategory('Books')
+      }
+    ];
+
+    const categories = [
+      { name: 'CA', icon: 'fa-calculator', color: 'bg-blue-50 text-blue-700', count: '120+' },
+      { name: 'CS', icon: 'fa-scale-balanced', color: 'bg-indigo-50 text-indigo-700', count: '65+' },
+      { name: 'CMA', icon: 'fa-chart-line', color: 'bg-cyan-50 text-cyan-700', count: '50+' },
+      { name: 'Global Courses', icon: 'fa-globe', color: 'bg-emerald-50 text-emerald-700', count: '40+' },
+      { name: 'Other Professional', icon: 'fa-briefcase', color: 'bg-slate-100 text-slate-700', count: '25+' },
+      { name: 'Books', icon: 'fa-book', color: 'bg-amber-50 text-amber-700', count: '180+' },
+      { name: 'Study Materials', icon: 'fa-file-pdf', color: 'bg-rose-50 text-rose-700', count: '90+' },
+      { name: 'Test Series', icon: 'fa-clipboard-check', color: 'bg-purple-50 text-purple-700', count: '35+' }
+    ];
+
+    let faculties = [
+      {
+        id: 'fac-1',
+        name: 'CA Arvind Mehta',
+        academy: 'Mehta Commerce Academy',
+        qualification: 'FCA, DISA, B.Com (Hons)',
+        experience: '14+ Years',
+        subjects: ['Financial Reporting', 'Advanced Accounting', 'SFM'],
+        languages: ['Hinglish', 'English'],
+        bio: 'Renowned educator for CA Final & Inter FR with over 45,000+ students mentored across India and multiple AIR rankers.',
+        initials: 'AM',
+        color: 'from-blue-600 to-indigo-700'
+      },
+      {
+        id: 'fac-2',
+        name: 'CS Priya Nair',
+        academy: 'LexPro Institute',
+        qualification: 'ACS, LL.B, M.Com',
+        experience: '11+ Years',
+        subjects: ['Company Law', 'Corporate Restructuring', 'JIGL'],
+        languages: ['English', 'Hinglish'],
+        bio: 'Specializes in practical case-law oriented teaching for CS Executive and Professional students with concise chartbooks.',
+        initials: 'PN',
+        color: 'from-emerald-600 to-teal-700'
+      },
+      {
+        id: 'fac-3',
+        name: 'CMA Rajesh Kulkarni',
+        academy: 'CostMaster Hub',
+        qualification: 'FCMA, MBA (Finance)',
+        experience: '12+ Years',
+        subjects: ['Cost Accounting', 'SCMPE', 'Direct Tax'],
+        languages: ['Hindi', 'Hinglish'],
+        bio: 'Known for simplifying complex costing formulas and exam-oriented marathon revisions for CMA & CA aspirants.',
+        initials: 'RK',
+        color: 'from-amber-500 to-orange-600'
+      },
+      {
+        id: 'fac-4',
+        name: 'CFA Karan Malhotra',
+        academy: 'GlobalFin Prep',
+        qualification: 'CFA Charterholder, FRM',
+        experience: '9+ Years',
+        subjects: ['CFA Level I & II', 'FRM Part 1', 'ACCA FM'],
+        languages: ['English'],
+        bio: 'Former investment banking analyst helping finance professionals clear CFA, ACCA, CPA, and FRM on the first attempt.',
+        initials: 'KM',
+        color: 'from-purple-600 to-indigo-800'
+      }
+    ];
+
+    let products = [
+      {
+        id: 'p1',
+        title: 'CA Final Financial Reporting (FR) Regular Batch',
+        category: 'CA',
+        exam: 'CA Final',
+        subject: 'Financial Reporting',
+        facultyId: 'fac-1',
+        type: 'Regular',
+        attempt: 'May 2027',
+        language: 'Hinglish',
+        validity: '2-year validity | 2x view limit',
+        mrp: 16000,
+        price: 11499,
+        rating: 4.9,
+        reviews: 312,
+        popular: 98,
+        newest: 90,
+        status: 'Published',
+        badge: 'Bestseller',
+        color: 'from-blue-700 to-slate-900',
+        isBook: false
+      },
+      {
+        id: 'p2',
+        title: 'CA Inter Group 1 Combo (Accounts, Law & Tax)',
+        category: 'CA',
+        exam: 'CA Inter',
+        subject: 'Combo Group 1',
+        facultyId: 'fac-1',
+        type: 'Combo',
+        attempt: 'May 2027',
+        language: 'Hinglish',
+        validity: '1.5-year validity | 1.8x view limit',
+        mrp: 29500,
+        price: 19999,
+        rating: 4.8,
+        reviews: 184,
+        popular: 95,
+        newest: 85,
+        status: 'Published',
+        badge: 'Save 32%',
+        color: 'from-indigo-700 to-blue-900',
+        isBook: false
+      },
+      {
+        id: 'p3',
+        title: 'CS Executive Company Law Exam Oriented Batch',
+        category: 'CS',
+        exam: 'CS Executive',
+        subject: 'Company Law',
+        facultyId: 'fac-2',
+        type: 'Exam Oriented',
+        attempt: 'Dec 2027',
+        language: 'English',
+        validity: '1-year validity | 1.8x view limit',
+        mrp: 8500,
+        price: 5999,
+        rating: 4.7,
+        reviews: 142,
+        popular: 86,
+        newest: 92,
+        status: 'Published',
+        badge: 'New',
+        color: 'from-emerald-700 to-slate-900',
+        isBook: false
+      },
+      {
+        id: 'p4',
+        title: 'CMA Final Costing & SCMPE Fast Track',
+        category: 'CMA',
+        exam: 'CMA Final',
+        subject: 'Cost Accounting',
+        facultyId: 'fac-3',
+        type: 'Fast Track',
+        attempt: 'Dec 2027',
+        language: 'Hindi',
+        validity: '9-month validity | 1.5x view limit',
+        mrp: 9000,
+        price: 6499,
+        rating: 4.8,
+        reviews: 97,
+        popular: 82,
+        newest: 88,
+        status: 'Published',
+        badge: 'Fast Track',
+        color: 'from-amber-600 to-slate-900',
+        isBook: false
+      },
+      {
+        id: 'p5',
+        title: 'CFA Level 1 Complete Prep Package (2027)',
+        category: 'Global Courses',
+        exam: 'CFA Level I',
+        subject: 'CFA Curriculum',
+        facultyId: 'fac-4',
+        type: 'Regular',
+        attempt: '2027-28',
+        language: 'English',
+        validity: '1.5-year validity | Unlimited audio doubts',
+        mrp: 24000,
+        price: 17999,
+        rating: 4.9,
+        reviews: 205,
+        popular: 93,
+        newest: 95,
+        status: 'Published',
+        badge: 'Global Top',
+        color: 'from-purple-700 to-indigo-950',
+        isBook: false
+      },
+      {
+        id: 'p6',
+        title: 'ACCA Financial Management (FM) Marathon',
+        category: 'Global Courses',
+        exam: 'ACCA',
+        subject: 'Financial Management',
+        facultyId: 'fac-4',
+        type: 'Marathon',
+        attempt: '2027-28',
+        language: 'English',
+        validity: '6-month validity | 2x view limit',
+        mrp: 7500,
+        price: 4999,
+        rating: 4.6,
+        reviews: 76,
+        popular: 74,
+        newest: 91,
+        status: 'Published',
+        badge: 'Marathon',
+        color: 'from-cyan-700 to-slate-900',
+        isBook: false
+      },
+      {
+        id: 'p7',
+        title: 'Ind AS & FR Color Chartbook (Hardcopy + eBook)',
+        category: 'Books',
+        exam: 'CA Final',
+        subject: 'Financial Reporting',
+        facultyId: 'fac-1',
+        type: 'Custom',
+        attempt: 'May 2027',
+        language: 'English',
+        validity: 'Physical Book | Free Shipping in India',
+        mrp: 1800,
+        price: 1299,
+        rating: 4.9,
+        reviews: 410,
+        popular: 96,
+        newest: 89,
+        status: 'Published',
+        badge: 'Physical Book',
+        color: 'from-rose-700 to-slate-900',
+        isBook: true,
+        bookMeta: { author: 'CA Arvind Mehta', publisher: 'Mehta Publications', edition: '7th Edition (2027)', isbn: '978-93-5678-123-4', format: 'Physical', stock: 45 }
+      },
+      {
+        id: 'p8',
+        title: 'CA Final Full Test Series (Manual Evaluation)',
+        category: 'Test Series',
+        exam: 'CA Final',
+        subject: 'All Subjects',
+        facultyId: 'fac-3',
+        type: 'Custom',
+        attempt: 'Nov 2027',
+        language: 'English',
+        validity: 'WhatsApp / Email Delivery | 48h Evaluation',
+        mrp: 3500,
+        price: 2199,
+        rating: 4.7,
+        reviews: 158,
+        popular: 84,
+        newest: 94,
+        status: 'Published',
+        badge: 'Test Series',
+        color: 'from-violet-700 to-slate-900',
+        isBook: false
+      },
+      {
+        id: 'p9',
+        title: 'Direct Tax Quick Revision Notes (PDF eBook)',
+        category: 'Study Materials',
+        exam: 'CMA Final',
+        subject: 'Direct Tax',
+        facultyId: 'fac-3',
+        type: 'Custom',
+        attempt: 'Dec 2027',
+        language: 'English',
+        validity: 'Virtual Book | Instant Manual Email',
+        mrp: 999,
+        price: 599,
+        rating: 4.5,
+        reviews: 63,
+        popular: 71,
+        newest: 87,
+        status: 'Published',
+        badge: 'eBook',
+        color: 'from-teal-700 to-slate-900',
+        isBook: true,
+        bookMeta: { author: 'CMA Rajesh Kulkarni', publisher: 'CostMaster Press', edition: '4th Edition', isbn: 'N/A (Digital)', format: 'Virtual', stock: 999 }
+      }
+    ];
+
+    let coupons = [
+      { code: 'DEMO10', discountPct: 10, active: true, desc: '10% off on all orders' },
+      { code: 'COMBO15', discountPct: 15, active: true, desc: '15% off promo demo' }
+    ];
+
+    let orders = [
+      {
+        id: 'FD-2026-1042',
+        student: 'Rohan Sharma',
+        email: 'rohan@example.com',
+        date: '14 Dec 2026',
+        items: ['CA Final Financial Reporting (FR) Regular Batch'],
+        total: 11499,
+        status: 'Completed',
+        paymentId: 'pay_Demo993821A'
+      },
+      {
+        id: 'FD-2026-1089',
+        student: 'Rohan Sharma',
+        email: 'rohan@example.com',
+        date: '18 Dec 2026',
+        items: ['Ind AS & FR Color Chartbook (Hardcopy + eBook)'],
+        total: 1299,
+        status: 'Processing',
+        paymentId: 'pay_Demo994102B'
+      },
+      {
+        id: 'FD-2026-0911',
+        student: 'Ananya Gupta',
+        email: 'ananya@example.com',
+        date: '02 Dec 2026',
+        items: ['CS Executive Company Law Exam Oriented Batch'],
+        total: 5999,
+        status: 'Refunded',
+        paymentId: 'pay_Demo981104C'
+      }
+    ];
+
+    // ---------- STATE ----------
+    let currentBannerIdx = 0;
+    let searchQuery = '';
+    let cart = [];
+    let appliedCoupon = null;
+    let loggedInStudent = null;
+    let adminActiveTab = 'products';
+
+    // ---------- HELPERS ----------
+    const formatINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
+    const getFaculty = (id) => faculties.find(f => f.id === id) || faculties[0];
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-amber-500 text-slate-950';
+      el.className = `${bg} px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl flex items-center gap-2 pointer-events-auto animate-fade`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : type === 'error' ? 'fa-circle-exclamation' : 'fa-info-circle'}"></i> ${msg}`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // ---------- HERO BANNER ----------
+    function renderBanners() {
+      const slidesEl = document.getElementById('hero-slides');
+      const dotsEl = document.getElementById('hero-dots');
+      const b = banners[currentBannerIdx];
+      slidesEl.innerHTML = `
+        <div class="w-full min-h-[260px] md:min-h-[320px] bg-gradient-to-r ${b.bg} p-7 sm:p-12 flex flex-col justify-center relative overflow-hidden">
+          <div class="absolute right-0 bottom-0 w-72 h-72 bg-white/5 rounded-full blur-2xl -mr-16 -mb-16"></div>
+          <div class="max-w-2xl relative z-10 animate-fade">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider mb-3">${b.badge}</span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">${b.title}</h1>
+            <p class="text-slate-200 text-sm sm:text-base mb-6 max-w-xl">${b.subtitle}</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="banners[${currentBannerIdx}].action()" class="px-5 py-2.5 rounded-xl bg-white text-brand-navy hover:bg-amber-300 font-bold text-sm shadow transition">
+                ${b.cta} <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+              </button>
+              <button onclick="openAdminModal('banners')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Preview Banner Editor
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      dotsEl.innerHTML = banners.map((_, idx) => `
+        <button onclick="currentBannerIdx=${idx}; renderBanners();" class="h-2 rounded-full transition-all ${idx === currentBannerIdx ? 'w-7 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/70'}"></button>
+      `).join('');
+    }
+    function nextBanner() { currentBannerIdx = (currentBannerIdx + 1) % banners.length; renderBanners(); }
+    function prevBanner() { currentBannerIdx = (currentBannerIdx - 1 + banners.length) % banners.length; renderBanners(); }
+
+    // ---------- CATEGORIES ----------
+    function renderCategories() {
+      const el = document.getElementById('categories-grid');
+      el.innerHTML = categories.map(c => `
+        <button onclick="quickFilterCategory('${c.name}')" class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-brand-royal hover:shadow-md transition flex flex-col items-center text-center group">
+          <div class="w-12 h-12 rounded-xl ${c.color} flex items-center justify-center text-xl mb-2.5 group-hover:scale-110 transition">
+            <i class="fa-solid ${c.icon}"></i>
+          </div>
+          <div class="font-bold text-slate-800 text-xs sm:text-sm leading-tight">${c.name}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${c.count} items</div>
+        </button>
+      `).join('');
+    }
+
+    // ---------- FILTER OPTIONS ----------
+    function populateFilterSelects() {
+      const catSel = document.getElementById('filter-category');
+      const cats = ['All', ...new Set(products.map(p => p.category))];
+      catSel.innerHTML = cats.map(c => `<option value="${c}">${c === 'All' ? 'All Categories' : c}</option>`).join('');
+
+      const examSel = document.getElementById('filter-exam');
+      const exams = ['All', ...new Set(products.map(p => p.exam))];
+      examSel.innerHTML = exams.map(e => `<option value="${e}">${e === 'All' ? 'All Exams' : e}</option>`).join('');
+
+      const subSel = document.getElementById('filter-subject');
+      const subs = ['All', ...new Set(products.map(p => p.subject))];
+      subSel.innerHTML = subs.map(s => `<option value="${s}">${s === 'All' ? 'All Subjects' : s}</option>`).join('');
+
+      const facSel = document.getElementById('filter-faculty');
+      facSel.innerHTML = `<option value="All">All Faculties</option>` + faculties.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderCatalog();
+    }
+
+    function quickFilterCategory(cat) {
+      document.getElementById('filter-category').value = cat === 'Other Professional' ? 'All' : cat;
+      document.getElementById('filter-type').value = 'All';
+      renderCatalog();
+      scrollToCatalog();
+    }
+
+    function quickFilterType(type) {
+      document.getElementById('filter-category').value = 'All';
+      document.getElementById('filter-type').value = type;
+      renderCatalog();
+      scrollToCatalog();
+    }
+
+    function resetFilters() {
+      searchQuery = '';
+      const navSearch = document.getElementById('nav-search');
+      if (navSearch) navSearch.value = '';
+      document.getElementById('filter-category').value = 'All';
+      document.getElementById('filter-exam').value = 'All';
+      document.getElementById('filter-subject').value = 'All';
+      document.getElementById('filter-faculty').value = 'All';
+      document.getElementById('filter-type').value = 'All';
+      document.getElementById('filter-language').value = 'All';
+      document.getElementById('filter-attempt').value = 'All';
+      document.getElementById('filter-price').value = 25000;
+      document.getElementById('price-range-label').textContent = '₹25,000';
+      document.getElementById('sort-select').value = 'popular';
+      renderCatalog();
+    }
+
+    function scrollToCatalog() {
+      document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleMobileFilters() {
+      const sb = document.getElementById('filters-sidebar');
+      sb.classList.toggle('hidden');
+    }
+
+    // ---------- RENDER CATALOG ----------
+    function renderCatalog() {
+      const cat = document.getElementById('filter-category').value;
+      const exam = document.getElementById('filter-exam').value;
+      const sub = document.getElementById('filter-subject').value;
+      const fac = document.getElementById('filter-faculty').value;
+      const type = document.getElementById('filter-type').value;
+      const lang = document.getElementById('filter-language').value;
+      const attempt = document.getElementById('filter-attempt').value;
+      const maxPrice = Number(document.getElementById('filter-price').value);
+      const sort = document.getElementById('sort-select').value;
+
+      let filtered = products.filter(p => {
+        if (p.status !== 'Published') return false;
+        if (cat !== 'All' && p.category !== cat) return false;
+        if (exam !== 'All' && p.exam !== exam) return false;
+        if (sub !== 'All' && p.subject !== sub) return false;
+        if (fac !== 'All' && p.facultyId !== fac) return false;
+        if (type !== 'All' && p.type !== type) return false;
+        if (lang !== 'All' && p.language !== lang) return false;
+        if (attempt !== 'All' && p.attempt !== attempt) return false;
+        if (p.price > maxPrice) return false;
+        if (searchQuery) {
+          const fName = getFaculty(p.facultyId).name.toLowerCase();
+          const haystack = `${p.title} ${p.category} ${p.exam} ${p.subject} ${p.type} ${fName}`.toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'popular') filtered.sort((a, b) => b.popular - a.popular);
+      if (sort === 'newest') filtered.sort((a, b) => b.newest - a.newest);
+      if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+      document.getElementById('catalog-count').textContent = `Showing ${filtered.length} published product${filtered.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('empty-catalog');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const f = getFaculty(p.facultyId);
+        const discount = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col group">
+            <!-- Visual Thumbnail -->
+            <div class="h-36 bg-gradient-to-br ${p.color} p-4 flex flex-col justify-between text-white relative">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-white/20 backdrop-blur text-[11px] font-bold uppercase">${p.exam}</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[11px] font-bold shadow-sm">${discount}% OFF</span>
+              </div>
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase mb-1">${p.badge}</span>
+                <div class="text-xs font-medium text-white/85">${p.category} • ${p.type}</div>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 flex-1 flex flex-col">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base line-clamp-2 group-hover:text-brand-royal transition mb-1.5">${p.title}</h3>
+              <button onclick="openFacultyModal('${f.id}')" class="text-left text-xs font-semibold text-brand-royal hover:underline mb-2.5">
+                <i class="fa-solid fa-user-tie mr-1"></i> ${f.name}
+              </button>
+
+              <!-- Meta Tags -->
+              <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600 mb-3">
+                <span class="px-2 py-0.5 rounded bg-slate-100"><i class="fa-regular fa-calendar mr-1"></i>${p.attempt}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100"><i class="fa-solid fa-language mr-1"></i>${p.language}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-medium"><i class="fa-solid fa-star text-amber-500 mr-0.5"></i>${p.rating} (${p.reviews})</span>
+              </div>
+
+              <!-- Validity / Book Details -->
+              <div class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2 mb-3">
+                <i class="fa-regular fa-clock text-brand-royal mr-1"></i> ${p.validity}
+                ${p.isBook && p.bookMeta ? `<div class="mt-1 text-[11px] text-slate-500"><strong>ISBN:</strong> ${p.bookMeta.isbn} • ${p.bookMeta.format}</div>` : ''}
+              </div>
+
+              <!-- Pricing & CTA -->
+              <div class="mt-auto pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-lg font-extrabold text-brand-navy leading-none">${formatINR(p.price)}</div>
+                  <div class="text-xs text-slate-400 line-through mt-0.5">${formatINR(p.mrp)}</div>
+                </div>
+                <button onclick="addToCart('${p.id}')" class="px-4 py-2 rounded-xl bg-brand-royal hover:bg-brand-blue text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                  <i class="fa-solid fa-cart-plus mr-1"></i> Add
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- FACULTIES ----------
+    function renderFaculties() {
+      const el = document.getElementById('faculties-grid');
+      el.innerHTML = faculties.map(f => {
+        const count = products.filter(p => p.facultyId === f.id && p.status === 'Published').length;
+        return `
+          <div onclick="openFacultyModal('${f.id}')" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 hover:bg-white hover:border-brand-royal hover:shadow-lg transition cursor-pointer flex flex-col">
+            <div class="flex items-center gap-3.5 mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${f.color} text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow">${f.initials}</div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-base leading-snug">${f.name}</h3>
+                <div class="text-xs text-brand-royal font-medium">${f.academy}</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">${f.qualification} • ${f.experience}</p>
+            <div class="flex flex-wrap gap-1 mb-4">
+              ${f.subjects.slice(0, 3).map(s => `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-700">${s}</span>`).join('')}
+            </div>
+            <div class="mt-auto pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-brand-royal">
+              <span>${count} Listed Course${count === 1 ? '' : 's'}</span>
+              <span>View Profile <i class="fa-solid fa-arrow-right ml-1"></i></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- MODAL SYSTEM ----------
+    function showModal(html) {
+      const container = document.getElementById('modal-container');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = html;
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+    }
+    function closeModal() {
+      const container = document.getElementById('modal-container');
+      container.classList.add('hidden');
+      container.classList.remove('flex');
+    }
+    document.getElementById('modal-container').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-container') closeModal();
+    });
+
+    function openFacultyModal(id) {
+      const f = getFaculty(id);
+      const linked = products.filter(p => p.facultyId === f.id && p.status === 'Published');
+      showModal(`
+        <div class="p-6">
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${f.color} text-white font-extrabold text-2xl flex items-center justify-center shadow">${f.initials}</div>
+              <div>
+                <h3 class="text-xl font-extrabold text-brand-navy">${f.name}</h3>
+                <div class="text-sm font-semibold text-brand-royal">${f.academy}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${f.qualification} • ${f.experience}</div>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">${f.bio}</p>
+          <div class="flex flex-wrap gap-2 mb-5 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-brand-royal font-semibold">Languages: ${f.languages.join(', ')}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">Subjects: ${f.subjects.join(', ')}</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-3">Courses by ${f.name} (${linked.length})</h4>
+          <div class="space-y-2.5">
+            ${linked.map(p => `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <div>
+                  <div class="font-bold text-sm text-slate-900">${p.title}</div>
+                  <div class="text-xs text-slate-500">${p.exam} • ${p.validity}</div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="font-extrabold text-brand-navy text-sm">${formatINR(p.price)}</span>
+                  <button onclick="addToCart('${p.id}'); closeModal();" class="px-3 py-1.5 rounded-lg bg-brand-royal text-white text-xs font-bold hover:bg-brand-blue">Add</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // ---------- CART ----------
+    function toggleCartDrawer(open) {
+      const overlay = document.getElementById('cart-overlay');
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+        renderCart();
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function addToCart(productId) {
+      const p = products.find(x => x.id === productId);
+      if (!p) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: p.id, title: p.title, price: p.price, faculty: getFaculty(p.facultyId).name, qty: 1 });
+      updateCartBadges();
+      renderCart();
+      showToast(`Added "${p.title.slice(0, 28)}..." to cart`);
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartBadges();
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      updateCartBadges();
+      renderCart();
+    }
+
+    function updateCartBadges() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-count-badge').textContent = count;
+      document.getElementById('drawer-item-count').textContent = `${count} item${count === 1 ? '' : 's'}`;
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+      const statusEl = document.getElementById('coupon-status');
+      const found = coupons.find(c => c.code === code && c.active);
+      if (found) {
+        appliedCoupon = found;
+        statusEl.textContent = `Applied ${found.code}: ${found.discountPct}% discount!`;
+        statusEl.className = 'text-xs font-semibold text-emerald-600 block';
+      } else {
+        appliedCoupon = null;
+        statusEl.textContent = 'Invalid or inactive coupon code. Try DEMO10.';
+        statusEl.className = 'text-xs font-semibold text-red-600 block';
+      }
+      renderCart();
+    }
+
+    function getCartTotals() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = appliedCoupon ? Math.round((subtotal * appliedCoupon.discountPct) / 100) : 0;
+      return { subtotal, discount, total: subtotal - discount };
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const checkoutBtn = document.getElementById('checkout-btn');
+      if (!cart.length) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <i class="fa-solid fa-bag-shopping text-4xl mb-3 opacity-40"></i>
+            <div class="font-bold text-slate-700">Your cart is empty</div>
+            <p class="text-xs mt-1">Browse CA, CS, CMA & Global courses to get started.</p>
+          </div>
+        `;
+        checkoutBtn.disabled = true;
+      } else {
+        checkoutBtn.disabled = false;
+        container.innerHTML = cart.map(item => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-col gap-2">
+            <div class="flex justify-between gap-2">
+              <div class="font-semibold text-sm text-slate-800 leading-snug">${item.title}</div>
+              <button onclick="removeFromCart('${item.id}')" class="text-slate-400 hover:text-red-500 text-xs shrink-0"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="text-xs text-slate-500">${item.faculty}</div>
+            <div class="flex items-center justify-between">
+              <div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                <button onclick="updateQty('${item.id}', -1)" class="px-2.5 py-1 bg-slate-50 hover:bg-slate-200 text-xs font-bold">-</button>
+                <span class="px-3 py-1 text-xs font-bold">${item.qty}</span>
+                <button onclick="updateQty('${item.id}', 1)" class="px-2.5 py-1 bg-slate-50 hover:bg-slate-200 text-xs font-bold">+</button>
+              </div>
+              <span class="font-extrabold text-brand-navy text-sm">${formatINR(item.price * item.qty)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      const { subtotal, discount, total } = getCartTotals();
+      document.getElementById('cart-subtotal').textContent = formatINR(subtotal);
+      document.getElementById('cart-discount').textContent = '-' + formatINR(discount);
+      document.getElementById('cart-total').textContent = formatINR(total);
+    }
+
+    // ---------- DEMO CHECKOUT (RAZORPAY MOCK) ----------
+    function openCheckoutModal() {
+      toggleCartDrawer(false);
+      const { subtotal, discount, total } = getCartTotals();
+      showModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-brand-navy">Demo Checkout</h3>
+              <p class="text-xs text-amber-600 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> Simulated Razorpay flow — no real payment is charged.</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <form onsubmit="submitDemoOrder(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Full Name *</label>
+                <input required id="co-name" value="${loggedInStudent ? loggedInStudent.name : 'Rohan Sharma'}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Mobile (WhatsApp) *</label>
+                <input required id="co-phone" value="9876543210" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Email Address *</label>
+              <input required type="email" id="co-email" value="${loggedInStudent ? loggedInStudent.email : 'rohan@example.com'}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Billing / Shipping Address</label>
+              <input required value="12 Civil Lines, New Delhi - 110001" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-sm space-y-1">
+              <div class="flex justify-between text-slate-600"><span>Items Subtotal</span><span>${formatINR(subtotal)}</span></div>
+              <div class="flex justify-between text-emerald-600"><span>Coupon Discount</span><span>-${formatINR(discount)}</span></div>
+              <div class="flex justify-between font-extrabold text-brand-navy text-base pt-2 border-t border-slate-200"><span>Total to Pay</span><span>${formatINR(total)}</span></div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow flex items-center justify-center gap-2">
+              <i class="fa-solid fa-shield-halved"></i> Pay ${formatINR(total)} via Razorpay (Demo)
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function submitDemoOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('co-name').value;
+      const email = document.getElementById('co-email').value;
+      const { total } = getCartTotals();
+      const orderId = 'FD-2026-' + Math.floor(1100 + Math.random() * 8800);
+      const payId = 'pay_Demo' + Math.floor(100000 + Math.random() * 899999);
+      orders.unshift({
+        id: orderId,
+        student: name,
+        email,
+        date: '19 Dec 2026',
+        items: cart.map(i => i.title),
+        total,
+        status: 'Processing',
+        paymentId: payId
+      });
+      cart = [];
+      appliedCoupon = null;
+      updateCartBadges();
+      renderCart();
+
+      showModal(`
+        <div class="p-8 text-center">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-circle-check"></i></div>
+          <h3 class="text-2xl font-extrabold text-brand-navy mb-1">Demo Order Confirmed!</h3>
+          <p class="text-sm text-slate-600 mb-4">Your mock Razorpay payment was verified successfully. Admin will deliver course links via WhatsApp/Email.</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-left max-w-sm mx-auto space-y-1.5 mb-6">
+            <div class="flex justify-between"><span class="text-slate-500">Order ID</span><span class="font-bold">${orderId}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Payment ID</span><span class="font-mono text-xs font-bold">${payId}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Amount Paid</span><span class="font-bold text-emerald-600">${formatINR(total)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Status</span><span class="px-2 py-0.5 rounded bg-blue-100 text-brand-royal text-xs font-bold">Processing</span></div>
+          </div>
+          <div class="flex justify-center gap-3">
+            <button onclick="closeModal(); openStudentModal(true);" class="px-5 py-2.5 rounded-xl bg-brand-navy text-white text-sm font-bold">View My Orders</button>
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold">Continue Browsing</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ---------- STUDENT LOGIN & MY ORDERS ----------
+    function openStudentModal(goOrders = false) {
+      if (loggedInStudent || goOrders) {
+        if (!loggedInStudent) loggedInStudent = { name: 'Rohan Sharma', email: 'rohan@example.com' };
+        document.getElementById('auth-btn-label').textContent = loggedInStudent.name.split(' ')[0];
+        const statusColor = {
+          'Completed': 'bg-emerald-100 text-emerald-700',
+          'Processing': 'bg-blue-100 text-blue-700',
+          'Cancelled': 'bg-slate-200 text-slate-700',
+          'Refunded': 'bg-amber-100 text-amber-800'
+        };
+        showModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-brand-navy">My Orders & Account</h3>
+                <p class="text-xs text-slate-500">Signed in as <strong>${loggedInStudent.name}</strong> (${loggedInStudent.email})</p>
+              </div>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3 mb-5">
+              ${orders.map(o => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="font-bold text-sm text-brand-navy">${o.id}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusColor[o.status] || 'bg-slate-100'}">${o.status}</span>
+                  </div>
+                  <div class="text-xs text-slate-700 mb-1">${o.items.join(', ')}</div>
+                  <div class="flex justify-between text-xs text-slate-500">
+                    <span>${o.date} • ${o.paymentId}</span>
+                    <span class="font-extrabold text-slate-900">${formatINR(o.total)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="loggedInStudent=null; document.getElementById('auth-btn-label').textContent='Login / Orders'; closeModal(); showToast('Signed out','info');" class="text-xs font-semibold text-red-600 hover:underline">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+            </button>
+          </div>
+        `);
+      } else {
+        showModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+              <h3 class="text-lg font-extrabold text-brand-navy">Student Login (Demo)</h3>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Password-based login (no OTP cost). Click below to sign in with the demo student account.</p>
+            <form onsubmit="event.preventDefault(); loggedInStudent={name:'Rohan Sharma', email:document.getElementById('login-email').value}; openStudentModal(true); showToast('Welcome back, Rohan!');" class="space-y-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Email or Mobile</label>
+                <input id="login-email" required value="rohan@example.com" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Password</label>
+                <input type="password" required value="demo1234" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-royal hover:bg-brand-blue text-white font-bold text-sm transition">Login & View My Orders</button>
+            </form>
+          </div>
+        `);
+      }
+    }
+
+    // ---------- ADMIN DASHBOARD PREVIEW ----------
+    function openAdminModal(tab = adminActiveTab) {
+      adminActiveTab = tab;
+      const tabBtn = (id, label, icon) => `
+        <button onclick="openAdminModal('${id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${adminActiveTab === id ? 'bg-brand-royal text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          <i class="fa-solid ${icon} mr-1"></i> ${label}
+        </button>
+      `;
+
+      let bodyHtml = '';
+      if (adminActiveTab === 'products') {
+        bodyHtml = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2 pr-2">Course / Product</th>
+                  <th class="py-2 px-2">Price</th>
+                  <th class="py-2 px-2">Visibility</th>
+                  <th class="py-2 pl-2 text-right">Toggle</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${products.map(p => `
+                  <tr>
+                    <td class="py-2.5 pr-2 font-semibold text-slate-800">${p.title}<div class="text-[10px] text-slate-400">${p.category} • ${p.exam}</div></td>
+                    <td class="py-2.5 px-2 font-bold">${formatINR(p.price)}</td>
+                    <td class="py-2.5 px-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'Published' ? 'bg-emerald-100 text-emerald-700' : p.status === 'Draft' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'}">${p.status}</span>
+                    </td>
+                    <td class="py-2.5 pl-2 text-right">
+                      <select onchange="updateProductStatus('${p.id}', this.value)" class="px-2 py-1 rounded border border-slate-200 text-[11px] bg-white">
+                        <option ${p.status === 'Published' ? 'selected' : ''}>Published</option>
+                        <option ${p.status === 'Draft' ? 'selected' : ''}>Draft</option>
+                        <option ${p.status === 'Archived' ? 'selected' : ''}>Archived</option>
+                      </select>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (adminActiveTab === 'orders') {
+        bodyHtml = `
+          <div class="space-y-2.5">
+            ${orders.map(o => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-bold text-slate-900">${o.id} — ${o.student}</div>
+                  <div class="text-slate-500">${o.items.join(', ')} • ${formatINR(o.total)}</div>
+                </div>
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold">
+                  <option ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                  <option ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                  <option ${o.status === 'Refunded' ? 'selected' : ''}>Refunded</option>
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (adminActiveTab === 'faculties') {
+        bodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${faculties.map(f => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${f.color} text-white font-bold flex items-center justify-center shrink-0">${f.initials}</div>
+                <div>
+                  <div class="font-bold text-sm text-slate-900">${f.name}</div>
+                  <div class="text-[11px] text-slate-500">${f.academy} • ${f.experience}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (adminActiveTab === 'coupons') {
+        bodyHtml = `
+          <div class="space-y-2.5">
+            ${coupons.map(c => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+                <div><span class="font-extrabold text-brand-navy text-sm">${c.code}</span> — ${c.discountPct}% OFF (${c.desc})</div>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">Active</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (adminActiveTab === 'banners') {
+        bodyHtml = `
+          <div class="space-y-2.5">
+            ${banners.map((b, i) => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                <div class="text-[10px] font-bold text-brand-royal uppercase mb-0.5">Banner ${i + 1} • ${b.badge}</div>
+                <input value="${b.title}" onchange="banners[${i}].title=this.value; renderBanners(); showToast('Banner updated live!');" class="w-full px-2.5 py-1.5 rounded border border-slate-200 text-xs font-semibold bg-white" />
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      showModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-brand-navy"><i class="fa-solid fa-gauge-high text-amber-500 mr-1.5"></i> Admin Dashboard (Interactive Preview)</h3>
+              <p class="text-xs text-slate-500">Changes here update the live storefront immediately.</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            ${tabBtn('products', 'Products & Visibility', 'fa-box')}
+            ${tabBtn('orders', 'Orders', 'fa-receipt')}
+            ${tabBtn('faculties', 'Faculties', 'fa-user-tie')}
+            ${tabBtn('coupons', 'Coupons', 'fa-tag')}
+            ${tabBtn('banners', 'Banners', 'fa-image')}
+          </div>
+          ${bodyHtml}
+        </div>
+      `);
+    }
+
+    function updateProductStatus(id, status) {
+      const p = products.find(x => x.id === id);
+      if (p) {
+        p.status = status;
+        renderCatalog();
+        openAdminModal('products');
+        showToast(`${p.title.slice(0, 20)}... set to ${status}`);
+      }
+    }
+
+    function updateOrderStatus(id, status) {
+      const o = orders.find(x => x.id === id);
+      if (o) {
+        o.status = status;
+        showToast(`Order ${id} updated to ${status}`);
+      }
+    }
+
+    // ---------- INFO / POLICY MODALS ----------
+    function openInfoModal(title) {
+      showModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <h3 class="text-lg font-extrabold text-brand-navy">${title}</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            This is a placeholder page for <strong>${title}</strong> in the FacultyDekho Phase 1 interactive prototype. In the live website, Admin can edit this content directly from the dashboard without developer assistance.
+          </p>
+          <div class="mt-5 text-right">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-brand-navy text-white text-sm font-semibold">Close</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBanners();
+      renderCategories();
+      populateFilterSelects();
+      renderCatalog();
+      renderFaculties();
+      updateCartBadges();
+      setInterval(nextBanner, 6500);
+    });
+  </script>
+</body>
+</html>
